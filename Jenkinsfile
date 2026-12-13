@@ -14,11 +14,12 @@ pipeline {
             }
         }
 
-        stage('Compile Java') {
-            steps {
-                sh 'mkdir -p build'
-                sh 'javac -d build src/Main.java'
-                sh 'java -cp build Main'
+stage('Compile Java') {
+    steps {
+        sh 'mkdir -p build'
+        sh 'javac -d build src/Main.java'
+    }
+}
             }
         }
 
