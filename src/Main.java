@@ -23,6 +23,6 @@ public class Main {
 
         server.start();
 
-        System.out.println("Java application running on port 8080");
+        System.out.println("Java application running on port 8081");
     }
 }
