@@ -55,5 +55,50 @@ pipeline {
                 }
             }
         }
+
+        stage('Update GitOps Manifest') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'github-gitops-creds',
+                        usernameVariable: 'GIT_USERNAME',
+                        passwordVariable: 'GIT_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+
+                        cat > "$WORKSPACE/git-askpass.sh" <<'EOF'
+#!/bin/sh
+case "$1" in
+    *Username*) printf '%s\\n' "$GIT_USERNAME" ;;
+    *Password*) printf '%s\\n' "$GIT_TOKEN" ;;
+esac
+EOF
+
+                        chmod +x "$WORKSPACE/git-askpass.sh"
+                        export GIT_ASKPASS="$WORKSPACE/git-askpass.sh"
+                        export GIT_TERMINAL_PROMPT=0
+
+                        rm -rf gitops
+
+                        git clone https://github.com/venkeyijjigani99/java-cicd-gitops.git gitops
+
+                        cd gitops
+
+                        sed -i "s|image: .*|image: $IMAGE_NAME:$IMAGE_TAG|" kubernetes/deployment/deployment.yaml
+
+                        git config user.name "Jenkins CI"
+                        git config user.email "jenkins@users.noreply.github.com"
+
+                        git add kubernetes/deployment/deployment.yaml
+                        git commit -m "Update Java app image to $IMAGE_TAG"
+                        git push origin main
+
+                        rm -f "$WORKSPACE/git-askpass.sh"
+                    '''
+                }
+            }
+        }
     }
 }
