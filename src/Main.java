@@ -10,7 +10,7 @@ public class Main {
         );
 
         server.createContext("/", exchange -> {
-            String response = "Hello from Java CI/CD Pipeline!";
+            String response = "Hello from Java CI/CD Pipeline hurrey!";
 
             exchange.sendResponseHeaders(200, response.getBytes().length);
 
