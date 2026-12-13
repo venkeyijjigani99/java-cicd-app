@@ -1,12 +1,28 @@
+
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+
 public class Main {
+    public static void main(String[] args) throws Exception {
 
-    public static void main(String[] args) {
+        HttpServer server = HttpServer.create(
+            new InetSocketAddress(8080), 0
+        );
 
-        System.out.println("Hello from Java CI/CD Pipeline!");
+        server.createContext("/", exchange -> {
+            String response = "Hello from Java CI/CD Pipeline!";
 
-        System.out.println("Application Version: 1.0");
+            exchange.sendResponseHeaders(200, response.length());
 
-        System.out.println("Deployment Status: Successful");
+            exchange.getResponseBody().write(
+                response.getBytes()
+            );
 
+            exchange.close();
+        });
+
+        server.start();
+
+        System.out.println("Java application running on port 8080");
     }
 }
